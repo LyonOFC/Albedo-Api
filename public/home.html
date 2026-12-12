@@ -1,3 +1,4 @@
+
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home | Albedo API</title>
 <link rel="icon" href="/favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css"></head><body>
 <header><a class="brand" href="/"><img src="/favicon.svg" alt="">Albedo API</a><button class="alt" id="out" style="margin:0">Salir</button></header>
@@ -12,7 +13,7 @@ let me;
 const build = () => {
   const [n, p] = $("#ep").value.split("|"); $("#pl").firstChild.textContent = p;
   const path = `/api/youtube/${n}?apikey=${me.user.api_key}&${p}=${encodeURIComponent($("#val").value)}`;
-  $("#url").textContent = me.url + path; return path;
+  $("#url").textContent = location.origin + path; return path;
 };
 async function load(){
   me = await call("/me").catch(() => location = "/login"); const u = me.user;
