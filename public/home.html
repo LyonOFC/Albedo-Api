@@ -6,9 +6,14 @@
 <section><h2>Tu API key</h2><code id="key"></code><label>Personalizar (gratis)<input id="nk" placeholder="mi-clave-albedo"></label><button id="save">Guardar API key</button></section>
 <section><h2>Tienda</h2><p>Saldo ficticio para comprar solicitudes. El regalo de $5 se reclama una sola vez.</p><button id="claim">Reclamar $5</button><div id="shop"></div></section>
 <section><h2>Probar endpoints</h2><label>Endpoint<select id="ep"><option value="search|query">YouTube Search</option><option value="audio|url">YouTube Audio</option><option value="video|url">YouTube Video</option></select></label><label id="pl">query<input id="val" placeholder="Texto o enlace de YouTube"></label><code id="url"></code><button id="go">Probar</button> <button class="alt" id="copy">Copiar URL</button><pre id="res"></pre></section></main>
+<div id="msg" role="status"></div>
 <script src="/app.js"></script><script>
 let me;
-const build = () => { const [n, p] = $("#ep").value.split("|"); $("#pl").firstChild.textContent = p; $("#url").textContent = `${me.url}/api/youtube/${n}?apikey=${me.user.api_key}&${p}=${encodeURIComponent($("#val").value)}`; return `/api/youtube/${n}?apikey=${me.user.api_key}&${p}=${encodeURIComponent($("#val").value)}`; };
+const build = () => {
+  const [n, p] = $("#ep").value.split("|"); $("#pl").firstChild.textContent = p;
+  const path = `/api/youtube/${n}?apikey=${me.user.api_key}&${p}=${encodeURIComponent($("#val").value)}`;
+  $("#url").textContent = me.url + path; return path;
+};
 async function load(){
   me = await call("/me").catch(() => location = "/login"); const u = me.user;
   $("#hi").textContent = "Hola, " + u.name; $("#mail").textContent = "@" + u.username + " · " + u.email;
@@ -30,4 +35,4 @@ $("#copy").onclick = () => navigator.clipboard.writeText($("#url").textContent).
 $("#out").onclick = async () => { await call("/auth/logout", {}); location = "/"; };
 load();
 </script>
-<div id="msg" role="status"></div></body></html>
+</body></html>
