@@ -74,8 +74,7 @@ app.post("/shop/buy", auth(async (req, res, u) => {
 
 // Todo lo que cuelga de /api exige apikey y descuenta 1 solicitud (se devuelve si falla)
 const api = express.Router();
-api.use(wrap2);
-function wrap2(req, res, next) {
+api.use((req, res, next) => {
   const key = String(req.query.apikey || req.get("x-api-key") || "");
   if (!key) return fail(res, "Falta el parámetro apikey", 401);
   run("UPDATE albedo_users SET balance=balance-1, used=used+1 WHERE api_key=? AND verified=1 AND balance>0", [key]).then(r => {
@@ -83,7 +82,7 @@ function wrap2(req, res, next) {
     res.on("finish", () => { if (res.statusCode >= 400) run("UPDATE albedo_users SET balance=balance+1, used=used-1 WHERE api_key=?", [key]).catch(() => {}); });
     next();
   }).catch(() => fail(res, "Error del servidor", 500));
-}
+});
 const endpoint = (route, param, fn) => api.get(route, wrap(async (req, res) => {
   const v = String(req.query[param] || "").trim();
   if (!v) return fail(res, "Falta el parámetro " + param);
