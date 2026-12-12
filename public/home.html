@@ -1,0 +1,33 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home | Albedo API</title>
+<link rel="icon" href="/favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css"></head><body>
+<header><a class="brand" href="/"><img src="/favicon.svg" alt="">Albedo API</a><button class="alt" id="out" style="margin:0">Salir</button></header>
+<main><section><h1 id="hi">Home</h1><p id="mail"></p></section>
+<section class="stats"><div><b id="bal">0</b><span>Solicitudes disponibles</span></div><div><b id="used">0</b><span>Usadas</span></div><div><b id="money">$0.00</b><span>Saldo de práctica</span></div></section>
+<section><h2>Tu API key</h2><code id="key"></code><label>Personalizar (gratis)<input id="nk" placeholder="mi-clave-albedo"></label><button id="save">Guardar API key</button></section>
+<section><h2>Tienda</h2><p>Saldo ficticio para comprar solicitudes. El regalo de $5 se reclama una sola vez.</p><button id="claim">Reclamar $5</button><div id="shop"></div></section>
+<section><h2>Probar endpoints</h2><label>Endpoint<select id="ep"><option value="search|query">YouTube Search</option><option value="audio|url">YouTube Audio</option><option value="video|url">YouTube Video</option></select></label><label id="pl">query<input id="val" placeholder="Texto o enlace de YouTube"></label><code id="url"></code><button id="go">Probar</button> <button class="alt" id="copy">Copiar URL</button><pre id="res"></pre></section></main>
+<script src="/app.js"></script><script>
+let me;
+const build = () => { const [n, p] = $("#ep").value.split("|"); $("#pl").firstChild.textContent = p; $("#url").textContent = `${me.url}/api/youtube/${n}?apikey=${me.user.api_key}&${p}=${encodeURIComponent($("#val").value)}`; return `/api/youtube/${n}?apikey=${me.user.api_key}&${p}=${encodeURIComponent($("#val").value)}`; };
+async function load(){
+  me = await call("/me").catch(() => location = "/login"); const u = me.user;
+  $("#hi").textContent = "Hola, " + u.name; $("#mail").textContent = "@" + u.username + " · " + u.email;
+  $("#bal").textContent = u.balance; $("#used").textContent = u.used; $("#money").textContent = "$" + (u.money / 100).toFixed(2);
+  $("#key").textContent = u.api_key; $("#claim").disabled = !!u.claimed; $("#shop").innerHTML = "";
+  for (const [id, p] of Object.entries(me.packs)) {
+    const row = document.createElement("div"); row.className = "row";
+    row.innerHTML = `<div><b>${p.name}</b><p>${p.requests} solicitudes</p></div><button>$${(p.price / 100).toFixed(2)}</button>`;
+    row.querySelector("button").onclick = async () => { await call("/shop/buy", { pack: id }); say("Compra realizada"); load(); };
+    $("#shop").append(row);
+  }
+  build();
+}
+$("#ep").onchange = $("#val").oninput = build;
+$("#save").onclick = async () => { await call("/me/key", { key: $("#nk").value }); say("API key guardada"); load(); };
+$("#claim").onclick = async () => { await call("/shop/claim", {}); say("Recibiste $5"); load(); };
+$("#go").onclick = async () => { $("#res").textContent = "Consultando…"; const r = await fetch(build()); $("#res").textContent = JSON.stringify(await r.json(), null, 2); await load(); };
+$("#copy").onclick = () => navigator.clipboard.writeText($("#url").textContent).then(() => say("URL copiada"));
+$("#out").onclick = async () => { await call("/auth/logout", {}); location = "/"; };
+load();
+</script>
+<div id="msg" role="status"></div></body></html>
