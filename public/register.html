@@ -10,6 +10,7 @@
 <label>Para qué usarás la API<input name="usage" maxlength="120"></label>
 <div id="cap" style="margin-top:18px"></div><button type="submit">Crear cuenta</button></form>
 <form id="v" hidden><p>Escribe el código de 6 dígitos que enviamos a tu correo.</p><label>Código<input name="code" inputmode="numeric" maxlength="6" required></label><button type="submit">Verificar cuenta</button></form></main>
+<div id="msg" role="status"></div>
 <script src="/app.js"></script><script>
 let widget, email = new URLSearchParams(location.search).get("verify");
 const step = () => { $("#f").hidden = true; $("#v").hidden = false; };
@@ -19,4 +20,4 @@ $("#f").onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries
   try { await call("/auth/register", { ...d, captcha: hcaptcha.getResponse(widget) }); email = d.email; step(); } catch { hcaptcha.reset(widget); } };
 $("#v").onsubmit = async e => { e.preventDefault(); await call("/auth/verify", { email, code: e.target.code.value }); location = "/home"; };
 </script><script src="https://js.hcaptcha.com/1/api.js?onload=ready&render=explicit" async defer></script>
-<div id="msg" role="status"></div></body></html>
+</body></html>
