@@ -6,8 +6,10 @@ const PACKS = { basico: { name: "Básico", price: 100, requests: 100 }, pro: { n
 const GIFT = 500;
 const app = express();
 app.set("trust proxy", 1);
+app.disable("etag");
+app.use((req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
 app.use(express.json({ limit: "20kb" }));
-app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"] }));
+app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"], etag: false, lastModified: false, cacheControl: false }));
 
 const fail = (res, msg, code = 400) => res.status(code).json({ ok: false, error: msg });
 const wrap = fn => (req, res) => fn(req, res).catch(e => { console.error(e.message); fail(res, "Error del servidor, intenta otra vez", 500); });
