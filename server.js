@@ -1,9 +1,9 @@
 const express = require("express"), path = require("path");
 const { cfg, run, one, init, hash, check, cookie, session, captcha, mail, crypto } = require("./lib/core");
 const search = require("./lib/youtube");
-const { downloadVideo, downloadAudio } = require("./lib/savetube");
-const PACKS = { basico: { name: "Básico", price: 100, requests: 100 }, pro: { name: "Pro", price: 250, requests: 300 }, max: { name: "Máximo", price: 500, requests: 800 } }; // precio en centavos
-const GIFT = 500;
+const provider = require("./lib/apify");
+const PACKS = { basico: { name: "Básico", price: 100, requests: 100 }, pro: { name: "Pro", price: 250, requests: 300 }, max: { name: "Máximo", price: 300, requests: 400 } }; // precio en centavos
+const GIFT = 300;
 const app = express();
 app.set("trust proxy", 1);
 app.disable("etag");
@@ -76,7 +76,8 @@ app.post("/shop/buy", auth(async (req, res, u) => {
 
 // Todo lo que cuelga de /api exige apikey y descuenta 1 solicitud (se devuelve si falla)
 const api = express.Router();
-api.use((req, res, next) => {
+api.use(wrap2);
+function wrap2(req, res, next) {
   const key = String(req.query.apikey || req.get("x-api-key") || "");
   if (!key) return fail(res, "Falta el parámetro apikey", 401);
   run("UPDATE albedo_users SET balance=balance-1, used=used+1 WHERE api_key=? AND verified=1 AND balance>0", [key]).then(r => {
@@ -84,7 +85,7 @@ api.use((req, res, next) => {
     res.on("finish", () => { if (res.statusCode >= 400) run("UPDATE albedo_users SET balance=balance+1, used=used-1 WHERE api_key=?", [key]).catch(() => {}); });
     next();
   }).catch(() => fail(res, "Error del servidor", 500));
-});
+}
 const endpoint = (route, param, fn) => api.get(route, wrap(async (req, res) => {
   const v = String(req.query[param] || "").trim();
   if (!v) return fail(res, "Falta el parámetro " + param);
@@ -93,9 +94,15 @@ const endpoint = (route, param, fn) => api.get(route, wrap(async (req, res) => {
   res.json({ ok: true, creator: "Albedo", result });
 }));
 endpoint("/youtube/search", "query", search);
-endpoint("/youtube/audio", "url", downloadAudio);
-endpoint("/youtube/video", "url", (url, q) => downloadVideo(url, q.quality || "360"));
+const media = type => async url => {
+  const r = await provider.download(url, type);
+  if (r.path) { r.download_url = cfg.APP_URL + r.path; delete r.path; }
+  return r;
+};
+endpoint("/youtube/audio", "url", media("audio"));
+endpoint("/youtube/video", "url", media("video"));
 app.use("/api", api);
+app.get("/files/:id", wrap(async (req, res) => { if (!await provider.send(req.params.id, res)) fail(res, "El enlace venció", 404); }));
 
 init().then(() => app.listen(cfg.PORT, "0.0.0.0", () => console.log("Albedo API en " + cfg.APP_URL)))
   .catch(e => { console.error("No se pudo conectar a Turso:", e.message); process.exit(1); });
