@@ -1,6 +1,10 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inicio | Albedo API</title>
 <link rel="icon" href="/favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css"></head><body>
-<header><a class="brand" href="/"><img src="/favicon.svg" alt="">Albedo API</a><a href="/login">Iniciar sesión</a></header>
-<main class="full"><section><h1>API de YouTube para tus bots y proyectos</h1><p style="margin:14px 0">Busca videos y obtén audio o video con una sola API key, que puedes personalizar gratis.</p><a href="/register"><button>Crear cuenta</button></a></section>
-<section><h2>Endpoints</h2><code>GET /api/youtube/search?query=</code><code>GET /api/youtube/audio?url=</code><code>GET /api/youtube/video?url=&amp;quality=360</code></section></main>
+<header><div class="bar"><a class="brand" href="/"><img src="/favicon.svg" alt="">Albedo API</a><nav><a href="/login">Iniciar sesión</a><a class="on" href="/register">Crear cuenta</a></nav></div></header>
+<div id="msg" role="status"></div><script src="/app.js"></script>
+<main><h1>YouTube para tus bots,<br>con una sola API key.</h1><p>Búsqueda, audio y video listos para integrar en tus proyectos.</p>
+<a class="btn" href="/register">Crear cuenta</a> <a class="btn alt" href="/login">Iniciar sesión</a>
+<div class="grid"><div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg><h2>Búsqueda</h2><p>Títulos, autor, duración, vistas y miniatura.</p></div>
+<div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg><h2>Audio</h2><p>Descarga en MP3 con un enlace temporal.</p></div>
+<div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h12v12H3zM15 10l6-3v10l-6-3"/></svg><h2>Video</h2><p>MP4 con sonido desde tu propio servidor.</p></div></div></main>
 </body></html>

@@ -6,3 +6,5 @@ async function call(url, body) {
   if (!d.ok && !d.sitekey) { say(d.error); throw new Error(d.error); }
   return d;
 }
+const me = () => call("/me").catch(() => { location = "/login"; return new Promise(() => {}); });
+const out = async () => { await call("/auth/logout", {}); location = "/"; };

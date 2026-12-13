@@ -1,0 +1,24 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Endpoints | Albedo API</title>
+<link rel="icon" href="/favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css"></head><body>
+<header><div class="bar"><a class="brand" href="/"><img src="/favicon.svg" alt="">Albedo API</a><nav><a href="/home">Panel</a><a href="/endpoints" class="on">Endpoints</a><a href="/shop">Tienda</a><a href="#" onclick="out()">Salir</a></nav></div></header>
+<div id="msg" role="status"></div><script src="/app.js"></script>
+<main><h1>Endpoints</h1><p id="bal"></p><div id="list"></div></main>
+<template id="i-s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg></template><template id="i-a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg></template><template id="i-v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h12v12H3zM15 10l6-3v10l-6-3"/></svg></template>
+<script>
+const CATS = { "Búsqueda": [["YouTube Search", "search", "query", "s"]], "Descargas": [["YouTube Audio", "audio", "url", "a"], ["YouTube Video", "video", "url", "v"]] };
+let key;
+const load = async () => { const { user: u } = await me(); key = u.api_key; $("#bal").textContent = u.balance + " solicitudes disponibles. Cada prueba usa 1."; };
+load().then(() => { for (const [cat, items] of Object.entries(CATS)) {
+  $("#list").insertAdjacentHTML("beforeend", "<h3>" + cat + "</h3>"); const g = document.createElement("div"); g.className = "grid"; $("#list").append(g);
+  for (const [title, route, param, icon] of items) { const c = document.createElement("div"); c.className = "card";
+    c.innerHTML = $("#i-" + icon).innerHTML + `<h2>${title}</h2><label>${param}<input></label><code></code><button>Probar</button> <button class="alt">Copiar URL</button><pre></pre>`;
+    const [go, copy] = c.querySelectorAll("button"), input = c.querySelector("input");
+    const url = () => `${location.origin}/api/youtube/${route}?apikey=${key}&${param}=${encodeURIComponent(input.value)}`;
+    const show = () => c.querySelector("code").textContent = "GET " + url(); input.oninput = show; show();
+    copy.onclick = () => navigator.clipboard.writeText(url()).then(() => say("URL copiada"));
+    go.onclick = async () => { const pre = c.querySelector("pre"); go.disabled = true; pre.textContent = "Procesando, puede tardar un momento…";
+      try { pre.textContent = JSON.stringify(await (await fetch(url())).json(), null, 2); } catch { pre.textContent = "Sin respuesta del servidor"; }
+      go.disabled = false; load(); };
+    g.append(c); } } });
+</script>
+</body></html>

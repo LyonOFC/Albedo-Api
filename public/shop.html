@@ -1,0 +1,18 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tienda | Albedo API</title>
+<link rel="icon" href="/favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css"></head><body>
+<header><div class="bar"><a class="brand" href="/"><img src="/favicon.svg" alt="">Albedo API</a><nav><a href="/home">Panel</a><a href="/endpoints">Endpoints</a><a href="/shop" class="on">Tienda</a><a href="#" onclick="out()">Salir</a></nav></div></header>
+<div id="msg" role="status"></div><script src="/app.js"></script>
+<main><h1>Tienda</h1><p>Saldo ficticio. El regalo de $3 se reclama una sola vez por cuenta.</p>
+<div class="card" style="margin-top:20px"><span class="big" id="money">$0.00</span><p id="bal"></p><button id="claim">Reclamar $3</button></div><div class="grid" id="packs"></div></main>
+<script>
+const usd = c => "$" + (c / 100).toFixed(2);
+async function load(){ const { user: u, packs } = await me();
+  $("#money").textContent = usd(u.money); $("#bal").textContent = u.balance + " solicitudes disponibles"; $("#claim").disabled = !!u.claimed; $("#packs").innerHTML = "";
+  for (const [id, p] of Object.entries(packs)) { const d = document.createElement("div"); d.className = "card";
+    d.innerHTML = `<h2>${p.name}</h2><span class="big">${usd(p.price)}</span><p>${p.requests} solicitudes</p><button>Comprar</button>`;
+    d.querySelector("button").onclick = async () => { await call("/shop/buy", { pack: id }); say("Compra realizada"); load(); };
+    $("#packs").append(d); } }
+$("#claim").onclick = async () => { await call("/shop/claim", {}); say("Recibiste $3"); load(); };
+load();
+</script>
+</body></html>
